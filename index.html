@@ -8,7 +8,7 @@
     var isLocalDev = ['localhost', '127.0.0.1', ''].includes(location.hostname);
     if (isLocalDev) return;
     try { if (/[?&]no_ga=0/.test(location.search)) localStorage.removeItem('no_ga'); if (/[?&]no_ga=1/.test(location.search)) localStorage.setItem('no_ga', '1'); if (localStorage.getItem('no_ga') === '1') return; } catch (e) {}
-    var gaQ = new URLSearchParams(location.search); if (gaQ.get('obs') === '1' || gaQ.get('no_ga') === '1') return;
+    var gaQ = new URLSearchParams(location.search); if (gaQ.get('obs') === '1' || gaQ.get('panel') === '1' || gaQ.get('no_ga') === '1') return;
     var s = document.createElement('script');
     s.async = true;
     s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
@@ -285,7 +285,7 @@
         <li><strong>パソコンで使うHTMLファイルです</strong>(スマホでの動作は保証していません)。ダブルクリックで開くだけ、ネットにつながっていなくても使えます</li>
       </ul>
 <!--UPSELL_ASSURE_START--><ul class="upsell-assure" aria-label="買い切り版について"><li>¥100(税込)の1回払い・月額なし</li><li>パソコン向けのHTMLファイル(スマホでは開けない機種あり)</li><li>ネットにつながっていなくても動く</li><li>BOOTHで購入(クレジットカード・楽天ペイは手数料なし、コンビニ・銀行払いは別途手数料)</li></ul><!--UPSELL_ASSURE_END-->
-      <a class="buy-btn" href="https://uuhai0625.booth.pm/items/8995370" id="buyLink" target="_blank" rel="noopener">パソコン用の買い切り版を見る(BOOTH・新しいタブ)</a><!--UPSELL_TERMS_START--><p class="upsell-terms">販売者の情報・返品などの販売条件は、BOOTHの商品ページでご確認ください。BOOTHでの購入にはpixivのアカウントが必要です。</p><!--UPSELL_TERMS_END--><p class="set-note no-print" style="margin:.75rem 0 0;font-size:.9rem;text-align:center">このツールを含むセットもあります: <a href="https://uuhai0625.booth.pm/items/9123942" id="setLink" target="_blank" rel="noopener" style="display:inline-block;padding:.4rem 0">推し活グッズづくり7本セット ¥500(1本ずつなら¥700・BOOTH・新しいタブ)</a></p>
+      <a class="buy-btn" href="https://uuhai0625.booth.pm/items/8995370" id="buyLink" target="_blank" rel="noopener">パソコン用の買い切り版を見る(BOOTH・新しいタブ)</a><!--UPSELL_TERMS_START--><p class="upsell-terms">販売者の情報・返品などの販売条件は、BOOTHの商品ページでご確認ください。BOOTHでの購入にはpixivのアカウントが必要です。</p><!--UPSELL_TERMS_END--><p class="set-note no-print" style="margin:.75rem 0 0;font-size:.9rem;text-align:center">このツールを含むセットもあります: <a href="https://uuhai0625.booth.pm/items/9123942" id="setLink" target="_blank" rel="noopener" style="display:inline-block;padding:.4rem 0">推し活グッズづくり7本セット ¥500(1本ずつなら¥700・BOOTH・新しいタブ)</a></p><p class="no-print" style="margin:.5rem 0 0;font-size:.9rem;text-align:center">推し色の枠と、名前・日付の文字も入れたいなら: <a href="https://uuhai0625.booth.pm/items/9299496" id="proUpLink" target="_blank" rel="noopener" style="display:inline-block;padding:.4rem 0">上位版 ¥300(枠と文字入れつき・別の商品・BOOTH・新しいタブ)</a></p>
     </div>
   </section>
 
@@ -779,7 +779,9 @@
     var els = document.querySelectorAll('[role="status"], [role="alert"], [aria-live]');
     for (var i = 0; i < els.length; i++) {
       if (pro.contains(els[i]) || !els[i].offsetParent) continue;
-      if (/ください|できません|できませんでした|失敗|ありません|エラー/.test(els[i].textContent)) return true;
+      var tx = els[i].textContent;
+      // 「保存しました。…ください」のような成功の案内は失敗に数えない(2026-12-02、成功時に案内が出ていなかった)
+      if (/できません|できませんでした|失敗|エラー/.test(tx) || (/ください|ありません/.test(tx) && !/しました|完了/.test(tx))) return true;
     }
     return false;
   }
